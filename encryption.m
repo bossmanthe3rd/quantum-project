@@ -1,142 +1,132 @@
 function varargout = encryption(varargin)
-% ENCRYPTION MATLAB code for encryption.fig
-%      ENCRYPTION, by itself, creates a new ENCRYPTION or raises the existing
-%      singleton*.
+% ENCRYPTION  Encrypt screen of the application.
+%      ENCRYPTION, by itself, opens the encrypt screen or brings the
+%      existing one to the front.
 %
-%      H = ENCRYPTION returns the handle to a new ENCRYPTION or the handle to
-%      the existing singleton*.
+%      H = ENCRYPTION returns the handle of the window.
 %
-%      ENCRYPTION('CALLBACK',hObject,eventData,handles,...) calls the local
-%      function named CALLBACK in ENCRYPTION.M with the given input arguments.
+% Type a Key value and a Si value, press Upload and pick an image. The
+% image is encrypted, shown, sent with uploadToDropbox and its name, Si and
+% Key are added to my.csv (the list the decrypt screen checks).
 %
-%      ENCRYPTION('Property','Value',...) creates a new ENCRYPTION or raises the
-%      existing singleton*.  Starting from the left, property value pairs are
-%      applied to the GUI before encryption_OpeningFcn gets called.  An
-%      unrecognized property name or invalid value makes property application
-%      stop.  All inputs are passed to encryption_OpeningFcn via varargin.
-%
-%      *See GUI Options on GUIDE's Tools menu.  Choose "GUI allows only one
-%      instance to run (singleton)".
-%
-% See also: GUIDE, GUIDATA, GUIHANDLES
+% The window is built in code (see app_window.m). The layout numbers are
+% the ones stored in encryption.fig, the original GUIDE layout, which is no
+% longer loaded. Works in both MATLAB and GNU Octave.
 
-% Edit the above text to modify the response to help encryption
+W = 240.571;  H = 57.635;                 % size of the layout in character units
+[fig, isNew, s] = app_window('encryption_figure','encryption',W,H);
 
-% Last Modified by GUIDE v2.5 16-May-2019 06:07:39
+if isNew
+    panelColor = [0.847 0.914 0.941];
+    barColor   = [0.686 0.863 0.929];
 
-% Begin initialization code - DO NOT EDIT
-gui_Singleton = 1;
-gui_State = struct('gui_Name',       mfilename, ...
-                   'gui_Singleton',  gui_Singleton, ...
-                   'gui_OpeningFcn', @encryption_OpeningFcn, ...
-                   'gui_OutputFcn',  @encryption_OutputFcn, ...
-                   'gui_LayoutFcn',  [] , ...
-                   'gui_Callback',   []);
-if nargin && ischar(varargin{1})
-    gui_State.gui_Callback = str2func(varargin{1});
+    PW = 177.286;  PH = 32.412;
+    pnl = uipanel('Parent',fig,'Units','normalized','Tag','uipanel1', ...
+        'Position',[30.286 8.118 PW PH]./[W H W H],'BackgroundColor',panelColor);
+
+    handles.axes2 = axes('Parent',pnl,'Units','normalized','Tag','axes2', ...
+        'Position',[103.857 11.059 51.429 15.412]./[PW PH PW PH], ...
+        'XTick',[],'YTick',[],'Box','on');
+
+    uicontrol('Parent',pnl,'Style','text','Tag','k1','Units','normalized', ...
+        'Position',[24.571 20 20.143 2.882]./[PW PH PW PH],'String','Key value', ...
+        'BackgroundColor',panelColor,'ForegroundColor',[0 0 0],'FontSize',max(8,round(10*s)));
+    uicontrol('Parent',pnl,'Style','text','Tag','si','Units','normalized', ...
+        'Position',[25.286 13.529 19.857 2.588]./[PW PH PW PH],'String','Si value', ...
+        'BackgroundColor',panelColor,'FontSize',max(8,round(10*s)));
+    handles.in1 = uicontrol('Parent',pnl,'Style','edit','Tag','in1','Units','normalized', ...
+        'Position',[55.857 20.176 28.714 3.118]./[PW PH PW PH],'String','', ...
+        'BackgroundColor',[1 1 1],'FontSize',max(8,round(10*s)));
+    handles.in2 = uicontrol('Parent',pnl,'Style','edit','Tag','in2','Units','normalized', ...
+        'Position',[55.857 13.529 28.714 3.118]./[PW PH PW PH],'String','', ...
+        'BackgroundColor',[1 1 1],'FontSize',max(8,round(10*s)));
+    handles.pushbutton2 = uicontrol('Parent',pnl,'Style','pushbutton','Tag','pushbutton2','Units','normalized', ...
+        'Position',[63.143 4.706 20.143 3.176]./[PW PH PW PH],'String','Upload', ...
+        'BackgroundColor',[0.8 0.8 0.8],'ForegroundColor',[0.149 0.149 0.149], ...
+        'FontSize',max(8,round(12*s)),'FontName','Times New Roman','FontWeight','bold', ...
+        'Callback',@pushbutton2_Callback);
+    uicontrol('Parent',pnl,'Style','text','Tag','text7','Units','normalized', ...
+        'Position',[88.143 4.824 19.857 1.412]./[PW PH PW PH],'String','Image Name', ...
+        'BackgroundColor',panelColor,'FontSize',max(8,round(10*s)));
+    handles.edit5 = uicontrol('Parent',pnl,'Style','edit','Tag','edit5','Units','normalized', ...
+        'Position',[108 4.647 44.714 2.706]./[PW PH PW PH],'String','', ...
+        'BackgroundColor',[1 1 1],'FontSize',max(8,round(10*s)));
+
+    uicontrol('Parent',fig,'Style','text','Tag','text9','Units','normalized', ...
+        'Position',[30.143 43.588 176.857 9.588]./[W H W H], ...
+        'String',{'Medical Image','Secure Encryption'}, ...
+        'BackgroundColor',barColor,'ForegroundColor',[1 1 1], ...
+        'FontSize',max(8,round(35*s)),'FontName','Times New Roman','FontWeight','bold');
+    uicontrol('Parent',fig,'Style','pushbutton','Tag','pushbutton3','Units','normalized', ...
+        'Position',[30.429 40.412 22.857 3.176]./[W H W H],'String','Back', ...
+        'BackgroundColor',barColor,'ForegroundColor',[1 1 1], ...
+        'FontSize',max(8,round(15*s)),'FontName','Times New Roman','FontWeight','bold', ...
+        'Callback',@pushbutton3_Callback);
+    uicontrol('Parent',fig,'Style','pushbutton','Tag','pushbutton4','Units','normalized', ...
+        'Position',[187.286 40.412 19.857 3.176]./[W H W H],'String','Close', ...
+        'BackgroundColor',barColor,'ForegroundColor',[1 1 1], ...
+        'FontSize',max(8,round(15*s)),'FontName','Times New Roman','FontWeight','bold', ...
+        'Callback',@pushbutton4_Callback);
+    handles.text12 = uicontrol('Parent',fig,'Style','text','Tag','text12','Units','normalized', ...
+        'Position',[30.571 5.176 176.571 3.118]./[W H W H], ...
+        'String','Please select a Key value between zero and one. And a Si value between one and 4. ', ...
+        'BackgroundColor',[0.988 0.851 0.851], ...
+        'FontSize',max(8,round(12*s)),'FontName','Times New Roman','FontAngle','italic');
+
+    handles.figure1 = fig;
+    handles.output = fig;
+    guidata(fig,handles);
 end
 
 if nargout
-    [varargout{1:nargout}] = gui_mainfcn(gui_State, varargin{:});
-else
-    gui_mainfcn(gui_State, varargin{:});
+    varargout{1} = fig;
 end
-% End initialization code - DO NOT EDIT
-
-
-% --- Executes just before encryption is made visible.
-function encryption_OpeningFcn(hObject, eventdata, handles, varargin)
-% This function has no output args, see OutputFcn.
-% hObject    handle to figure
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-% varargin   command line arguments to encryption (see VARARGIN)
-
-% Choose default command line output for encryption
-handles.output = hObject;
-
-% Update handles structure
-guidata(hObject, handles);
-
-% UIWAIT makes encryption wait for user response (see UIRESUME)
-% uiwait(handles.figure1);
-ah = axes('unit', 'normalized', 'position', [0 0 1 1]);
-
-% import the background image and show it on the axes
-
-bg = imread('banner.jpg'); imagesc(bg);
-
-% prevent plotting over the background and turn the axis off
-
-set(ah,'handlevisibility','off','visible','off')
-
-% making sure the background is behind all the other uicontrols
-uistack(ah, 'bottom');
-
-% --- Outputs from this function are returned to the command line.
-function varargout = encryption_OutputFcn(hObject, eventdata, handles) 
-% varargout  cell array for returning output args (see VARARGOUT);
-% hObject    handle to figure
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-
-% Get default command line output from handles structure
-varargout{1} = handles.output;
-function in1_Callback(hObject, eventdata, handles)
-% hObject    handle to in1 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-
-% Hints: get(hObject,'String') returns contents of in1 as text
-%        str2double(get(hObject,'String')) returns contents of in1 as a double
-% --- Executes during object creation, after setting all properties.
-function in1_CreateFcn(hObject, eventdata, handles)
-% hObject    handle to in1 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    empty - handles not created until after all CreateFcns called
-
-% Hint: edit controls usually have a white background on Windows.
-%       See ISPC and COMPUTER.
-if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
-    set(hObject,'BackgroundColor','white');
-end
-
-function in2_Callback(hObject, eventdata, handles)
-% hObject    handle to in2 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-
-% Hints: get(hObject,'String') returns contents of in2 as text
-%        str2double(get(hObject,'String')) returns contents of in2 as a double
-
-
-% --- Executes during object creation, after setting all properties.
-function in2_CreateFcn(hObject, eventdata, handles)
-% hObject    handle to in2 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    empty - handles not created until after all CreateFcns called
-
-% Hint: edit controls usually have a white background on Windows.
-%       See ISPC and COMPUTER.
-if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
-    set(hObject,'BackgroundColor','white');
 end
 
 
-% --- Executes on button press in pushbutton1.
-
-
-
-% --- Executes on button press in pushbutton2.
-function pushbutton2_Callback(hObject, eventdata, handles)
-% hObject    handle to pushbutton2 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-load DB
+% --- Executes on button press in pushbutton2 (Upload).
+function pushbutton2_Callback(hObject, eventdata)
+handles = guidata(hObject);
 k = str2double(get(handles.in1,'string'));
 si = str2double(get(handles.in2,'string'));
+if isnan(k) || isnan(si)
+    errordlg('Please type a number for the Key value and for the Si value.','Missing key');
+    return
+end
 [fname,path]=uigetfile('choose encryption image');
-I=imread([path,fname]);
+if isequal(fname,0)
+    return                               % the file dialog was cancelled
+end
+
+% Encrypting takes a while: show that the window is busy
+hint = get(handles.text12,'String');
+set(handles.pushbutton2,'Enable','off');
+set(handles.text12,'String','Encrypting the image, please wait. This can take a few minutes ...');
+set(handles.figure1,'Pointer','watch');
+drawnow;
+
+try
+    [encryption, filename] = encrypt_and_send(handles, [path,fname], k, si);
+    set(handles.edit5,'String',filename)
+catch err
+    set(handles.pushbutton2,'Enable','on');
+    set(handles.text12,'String',hint);
+    set(handles.figure1,'Pointer','arrow');
+    errordlg(err.message,'Encryption failed');
+    return
+end
+
+set(handles.pushbutton2,'Enable','on');
+set(handles.text12,'String',hint);
+set(handles.figure1,'Pointer','arrow');
+handles.encrypted = encryption;
+guidata(hObject,handles);
+end
+
+
+function [encryption, filename] = encrypt_and_send(handles, imageFile, k, si)
+% The encryption itself. This is the code of the original Upload button.
+I=imread(imageFile);
 r=256;
 c=256;
 if size(I, 3) > 1
@@ -146,7 +136,7 @@ if size(I, 3) > 1
 
 end
 %I=rgb2gray(I);
-I=imresize(I,[r,c]);
+I=imresize(output,[r,c]);
 %figure
 %imshow(I)
 key=zeros(1,r*c);
@@ -156,17 +146,17 @@ mm=1;
 nn=1;
 for i=1:2:r
     for j=1:2:c
-      imgg=I(i:i+1,j:j+1);  
+      imgg=I(i:i+1,j:j+1);
         N = zeros(2);
       inc = 1;
       for kk=1:2
           for hh=1:2
-            
+
               g=imgg(kk,hh);
               x=kk-1;
               y=hh-1;
-              
-              
+
+
              a=de2bi(g,8,'left-msb');
              ne(1)=taffoli(taffoli(double(a(1)),double(y),double(~x)),double(y),double(x));
              ne(2)=taffoli(taffoli(taffoli(double(a(2)),double(~y),double(x)),double(~x),double(y)),x,y);
@@ -185,7 +175,7 @@ for i=1:2:r
       end
         N = N';
         NEQR(i:i+1,j:j+1)=N;
-        
+
     end
 end
 
@@ -201,8 +191,8 @@ for  i=2:r*c
     key1(m)=mod(abs(fix((key(m)-fix(key(m)))*10^8)),256);
     m=m+1;
 end
-% 
-% encryption=zeros(r,c); 
+%
+% encryption=zeros(r,c);
 key_enc=reshape(key1,[r,c]);
 
 
@@ -210,20 +200,20 @@ key_enc=reshape(key1,[r,c]);
 NEQR1=zeros(r,c);
 mm=1;
 nn=1;
-ne=[]
+ne=[];
 for i=1:2:r
     for j=1:2:c
-      imgg=key_enc(i:i+1,j:j+1);  
+      imgg=key_enc(i:i+1,j:j+1);
         N = zeros(2);
       inc = 1;
       for kk=1:2
           for hh=1:2
-            
+
               g=imgg(kk,hh);
               x=kk-1;
               y=hh-1;
-              
-              
+
+
               a=de2bi(g,8,'left-msb');
               ne(1)=taffoli(taffoli(double(a(1)),double(y),double(~x)),double(y),double(x));
              ne(2)=taffoli(taffoli(taffoli(double(a(2)),double(~y),double(x)),double(~x),double(y)),x,y);
@@ -242,7 +232,7 @@ for i=1:2:r
       end
         N = N';
         NEQR1(i:i+1,j:j+1)=N;
-        
+
     end
 end
 
@@ -273,111 +263,59 @@ for i=1:r
         b1(7)=xor(b(7),a1(7));
         b1(8)=xor(b(8),a1(8));
         encryption(i,j)=(b1(1)*2^7)+(b1(2)*2^6)+(b1(3)*2^5)+(b1(4)*2^4)+(b1(5)*2^3)+(b1(6)*2^2)+(b1(7)*2^1)+(b1(8)*2^0);
-        b1=[]      
-        
-        
-        
+        b1=[];
+
+
+
     end
 end
 
- %figure  
- %imshow(uint8(encryption))   
- %title('encrypted')  
+ %figure
+ %imshow(uint8(encryption))
+ %title('encrypted')
  axes(handles.axes2)
  imshow(uint8(encryption));title('Encrypted');
- handles.axes2=encryption;
- guidata(hObject,handles);
- 
- hhh=randi([1,100])
+
+ hhh=randi([1,100]);
  %hhhh=randi([1,1000000])
  filename = strcat(num2str(hhh),'.png');
 %filename='siji.png'
  imwrite(uint8(encryption),filename)
- save gg encryption
- 
- set(handles.edit5,'String',filename)
- 
+
  dropbox_accesskey = '';
 
- 
+
  status = uploadToDropbox(dropbox_accesskey,filename);
  delete(filename)
  disp(filename)
-%  filename='a1.png';
-%  si=.9;
-%  k=1.2;
-data=[data;[filename,string(si),string(k)]]
- 
- cell2csv('my.csv',data)
- save DB data
-% --- Executes on button press in pushbutton3.
-function pushbutton3_Callback(hObject, eventdata, handles)
-% hObject    handle to pushbutton3 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
+
+ % Add "filename,si,key" as a new line of my.csv, the list the decrypt
+ % screen checks. (The original kept this list in DB.mat as a MATLAB
+ % "string" array and rewrote my.csv from it; Octave has no string type,
+ % so the line is appended to my.csv directly.)
+ csvFile = fullfile(fileparts(mfilename('fullpath')),'my.csv');
+ needNewline = false;
+ if exist(csvFile,'file')
+     old = fileread(csvFile);
+     needNewline = ~isempty(old) && old(end) ~= char(10);
+ end
+ fid = fopen(csvFile,'a');
+ if needNewline
+     fprintf(fid,'\r\n');
+ end
+ fprintf(fid,'%s,%s,%s\r\n',filename,sprintf('%.15g',si),sprintf('%.15g',k));
+ fclose(fid);
+end
+
+
+% --- Executes on button press in pushbutton3 (Back).
+function pushbutton3_Callback(hObject, eventdata)
 ui
-function edit5_Callback(hObject, eventdata, handles)
-% hObject    handle to edit5 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-
-% Hints: get(hObject,'String') returns contents of edit5 as text
-%        str2double(get(hObject,'String')) returns contents of edit5 as a double
-
-
-% --- Executes during object creation, after setting all properties.
-function edit5_CreateFcn(hObject, eventdata, handles)
-% hObject    handle to edit5 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    empty - handles not created until after all CreateFcns called
-
-% Hint: edit controls usually have a white background on Windows.
-%       See ISPC and COMPUTER.
-if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
-    set(hObject,'BackgroundColor','white');
 end
 
-
-
-function edit6_Callback(hObject, eventdata, handles)
-% hObject    handle to edit6 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-
-% Hints: get(hObject,'String') returns contents of edit6 as text
-%        str2double(get(hObject,'String')) returns contents of edit6 as a double
-
-
-% --- Executes during object creation, after setting all properties.
-function edit6_CreateFcn(hObject, eventdata, handles)
-% hObject    handle to edit6 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    empty - handles not created until after all CreateFcns called
-
-% Hint: edit controls usually have a white background on Windows.
-%       See ISPC and COMPUTER.
-if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
-    set(hObject,'BackgroundColor','white');
+% --- Executes on button press in pushbutton4 (Close).
+% Closes this screen. (This button used to be "Logout" and led back to the
+% login screen; the application no longer has a login.)
+function pushbutton4_Callback(hObject, eventdata)
+delete(findall(0,'Type','figure','Tag','encryption_figure'));
 end
-
-
-% --- Executes on button press in pushbutton4.
-function pushbutton4_Callback(hObject, eventdata, handles)
-% hObject    handle to pushbutton4 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-login
-
-
-% --- Executes on button press in pushbutton5.
-function pushbutton5_Callback(hObject, eventdata, handles)
-% hObject    handle to pushbutton5 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-set(handles.edit6,'String','');
-set(handles.in1,'String','');
-set(handles.in2,'String','');
-set(handles.edit5,'String','');
-
-
-%set(handles.figure,'CurrentAxes',handles.axes)

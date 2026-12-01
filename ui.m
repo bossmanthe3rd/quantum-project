@@ -1,113 +1,91 @@
 function varargout = ui(varargin)
-% UI MATLAB code for ui.fig
-%      UI, by itself, creates a new UI or raises the existing
-%      singleton*.
+% UI  Menu screen of the application (Encrypt / Decrypt / Exit).
+%      UI, by itself, opens the menu or brings the existing one to the front.
+%      This is the screen the application starts with: type  ui  to run it.
 %
-%      H = UI returns the handle to a new UI or the handle to
-%      the existing singleton*.
+%      H = UI returns the handle of the window.
 %
-%      UI('CALLBACK',hObject,eventData,handles,...) calls the local
-%      function named CALLBACK in UI.M with the given input arguments.
-%
-%      UI('Property','Value',...) creates a new UI or raises the
-%      existing singleton*.  Starting from the left, property value pairs are
-%      applied to the GUI before ui_OpeningFcn gets called.  An
-%      unrecognized property name or invalid value makes property application
-%      stop.  All inputs are passed to ui_OpeningFcn via varargin.
-%
-%      *See GUI Options on GUIDE's Tools menu.  Choose "GUI allows only one
-%      instance to run (singleton)".
-%
-% See also: GUIDE, GUIDATA, GUIHANDLES
+% The window is built in code (see app_window.m). The layout numbers are
+% the ones stored in ui.fig, the original GUIDE layout, which is no longer
+% loaded. Works in both MATLAB and GNU Octave.
 
-% Edit the above text to modi6fy the response to help ui
+W = 240.571;  H = 58.25;                  % size of the layout in character units
+[fig, isNew, s] = app_window('ui_figure','ui',W,H);
 
-% Last Modified by GUIDE v2.5 15-May-2019 19:47:17
+if isNew
+    blue = [0.302 0.749 0.929];
 
-% Begin initialization code - DO NOT EDIT
-gui_Singleton = 1;
-gui_State = struct('gui_Name',       mfilename, ...
-                   'gui_Singleton',  gui_Singleton, ...
-                   'gui_OpeningFcn', @ui_OpeningFcn, ...
-                   'gui_OutputFcn',  @ui_OutputFcn, ...
-                   'gui_LayoutFcn',  [] , ...
-                   'gui_Callback',   []);
-if nargin && ischar(varargin{1})
-    gui_State.gui_Callback = str2func(varargin{1});
+    % panel on the right with the three buttons
+    PW = 52;  PH = 29.588;
+    pnl = uipanel('Parent',fig,'Units','normalized','Tag','uipanel1', ...
+        'Position',[169.286 10.765 PW PH]./[W H W H],'BackgroundColor',[1 1 1]);
+    uicontrol('Parent',pnl,'Style','pushbutton','Tag','encrypt','Units','normalized', ...
+        'Position',[13.571 20.471 24.714 3.176]./[PW PH PW PH],'String','Encrypt', ...
+        'BackgroundColor',blue,'ForegroundColor',[1 1 1], ...
+        'FontSize',max(8,round(10*s)),'FontName','Times New Roman','FontWeight','bold', ...
+        'Callback',@encrypt_Callback);
+    uicontrol('Parent',pnl,'Style','pushbutton','Tag','decrypt','Units','normalized', ...
+        'Position',[13.571 12.882 24.429 3.176]./[PW PH PW PH],'String','Decrypt', ...
+        'BackgroundColor',blue,'ForegroundColor',[1 1 1], ...
+        'FontSize',max(8,round(10*s)),'FontName','Times New Roman','FontWeight','bold', ...
+        'Callback',@decrypt_Callback);
+    uicontrol('Parent',pnl,'Style','pushbutton','Tag','pushbutton3','Units','normalized', ...
+        'Position',[13.857 6.588 24.429 3.176]./[PW PH PW PH],'String','Exit', ...
+        'BackgroundColor',blue,'ForegroundColor',[1 1 1], ...
+        'FontSize',max(8,round(10*s)),'FontName','Times New Roman','FontWeight','bold', ...
+        'Callback',@pushbutton3_Callback);
+
+    % big white box; the explanation text sits on its lower part
+    uicontrol('Parent',fig,'Style','text','Tag','text2_box','Units','normalized', ...
+        'Position',[25.143 14.412 144.714 22.941]./[W H W H], ...
+        'String','','BackgroundColor',[1 1 1]);
+    % title, placed in the part of the white box above the explanation text.
+    % (In the GUIDE layout the title filled the whole box and relied on text
+    % being drawn from the top; Octave centres text vertically, which would
+    % put the title underneath the explanation.)
+    uicontrol('Parent',fig,'Style','text','Tag','text2','Units','normalized', ...
+        'Position',[25.143 25.823 144.714 11.53]./[W H W H], ...
+        'String',{'MEDICAL IMAGE','SECURE ENCRYPTION'}, ...
+        'HorizontalAlignment','center','BackgroundColor',[1 1 1],'ForegroundColor',blue, ...
+        'FontSize',max(8,round(30*s)),'FontName','Times New Roman','FontAngle','italic','FontWeight','bold');
+
+    % explanation text, already cut into lines so it reads the same everywhere
+    uicontrol('Parent',fig,'Style','text','Tag','text3','Units','normalized', ...
+        'Position',[30.857 16.941 142.286 8.882]./[W H W H], ...
+        'String',{ ...
+        'Keep your medical details using Medical Image Secure Encryption. Here the images are shared very', ...
+        'securly using the cryptographic techniques.If you want to sent a medical image securly select the', ...
+        'Encrypt option. If you want to download an image then click on the Decrypt button.For both operations', ...
+        'you need two keys. For encryption you must select your keys.In the case of decryption you will get an', ...
+        'email from the sender side which wil contain the keys for decryption. Exit button will close the', ...
+        'application.', ...
+        'Now Select Your Option'}, ...
+        'BackgroundColor',[0.969 0.855 0.855],'ForegroundColor',[0 0 0], ...
+        'FontSize',max(7,round(11*s)),'FontName','Times New Roman','FontAngle','italic');
 end
 
 if nargout
-    [varargout{1:nargout}] = gui_mainfcn(gui_State, varargin{:});
-else
-    gui_mainfcn(gui_State, varargin{:});
+    varargout{1} = fig;
 end
-% End initialization code - DO NOT EDIT
-
-
-% --- Executes just before ui is made visible.
-function ui_OpeningFcn(hObject, eventdata, handles, varargin)
-% This function has no output args, see OutputFcn.
-% hObject    handle to figure
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-% varargin   command line arguments to ui (see VARARGIN)
-
-% Choose default command line output for ui
-handles.output = hObject;
-
-% Update handles structure
-guidata(hObject, handles);
-
-% UIWAIT makes ui wait for user response (see UIRESUME)
-% uiwait(handles.figure1);
-ah = axes('unit', 'normalized', 'position', [0 0 1 1]);
-
-% import the background image and show it on the axes
-
-bg = imread('banner.jpg'); imagesc(bg);
-
-% prevent plotting over the background and turn the axis off
-
-set(ah,'handlevisibility','off','visible','off')
-
-% making sure the background is behind all the other uicontrols
-uistack(ah, 'bottom');
-
-% --- Outputs from this function are returned to the command line.
-function varargout = ui_OutputFcn(hObject, eventdata, handles) 
-% varargout  cell array for returning output args (see VARARGOUT);
-% hObject    handle to figure
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-
-% Get default command line output from handles structure
-varargout{1} = handles.output;
+end
 
 
 % --- Executes on button press in encrypt.
-function encrypt_Callback(hObject, eventdata, handles)
-% hObject    handle to encrypt (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
+function encrypt_Callback(hObject, eventdata)
 encryption
+end
 
 % --- Executes on button press in decrypt.
-function decrypt_Callback(hObject, eventdata, handles)
-% hObject    handle to decrypt (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
+function decrypt_Callback(hObject, eventdata)
 decryption
+end
 
-
-% --- Executes on button press in pushbutton3.
-function pushbutton3_Callback(hObject, eventdata, handles)
-% hObject    handle to pushbutton3 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
-
-login
-% --------------------------------------------------------------------
-%function Untitled_1_Callback(hObject, eventdata, handles)
-% hObject    handle to Untitled_1 (see GCBO)
-% eventdata  reserved - to be defined in a future version of MATLAB
-% handles    structure with handles and user data (see GUIDATA)
+% --- Executes on button press in pushbutton3 (Exit).
+% Closes every window of the application. (This button used to be "Logout"
+% and led back to the login screen; the application no longer has a login.)
+function pushbutton3_Callback(hObject, eventdata)
+tags = {'encryption_figure','decryption_figure','ui_figure'};
+for t = 1:numel(tags)
+    delete(findall(0,'Type','figure','Tag',tags{t}));
+end
+end

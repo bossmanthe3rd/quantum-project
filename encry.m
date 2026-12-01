@@ -7,7 +7,9 @@ si=input('si');
 I=imread([path,fname]);
 r=256;
 c=256;
-I=rgb2gray(I);
+if size(I,3)>1
+    I=rgb2gray(I);
+end
 I=imresize(I,[r,c]);
 figure
 imshow(I)

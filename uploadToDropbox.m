@@ -1,67 +1,54 @@
 function output = uploadToDropbox(dropboxAccessToken,varargin)
-% uploadToDropbox uses the dropboxAccessToken to upload a file to dropbox.
-% If a fully qualified filename is specified as a second parameter, the 
-% file will be uploaded. If no filename is provided, a dialog is presented 
-% to allow you to select the file to be uploaded to Dropbox.
+% uploadToDropbox "sends" a file by copying it into the local folder
+% shared_folder (created next to this file if it does not exist).
 %
-% To generate a Dropbox access token
-%* Go to www.dropbox.com/developers/apps in a web browser
-%* Click on "Create app"
-%* Select "Dropbox API" and "App folder" for options (1) and (2)
-%* Specify the name of the folder you want your files to show up in
-%* Click on the "Generate Access Token" on the page and note down the access token
+% The original version of this function uploaded the file to a Dropbox
+% account using dropboxAccessToken. That account belongs to the original
+% author of the project, so the transfer is done with a local folder
+% instead. The first argument is kept so existing callers do not change;
+% it is not used. A file with the same name in shared_folder is replaced.
+%
+% If a filename is given as the second argument that file is sent. If no
+% filename is given, a dialog lets you pick the file.
+%
+% Works in both MATLAB and GNU Octave.
 
-% Copyright 2016 The MathWorks, Inc.
-
-% Check to input arguments
 narginchk(1,2)
 
-% If no file specified, pop up the dialog for the user to select one
 if isequal(nargin,1)
-    [dataFileName, dataFilePath] = uigetfile('*.*','Select file to upload to Dropbox');
+    [dataFileName, dataFilePath] = uigetfile('*.*','Select file to send');
     dataFile = fullfile(dataFilePath, dataFileName);
-elseif isequal(nargin,2)
+else
     dataFile = varargin{1};
 end
 
-% Check if input file exists
 if ~exist(dataFile,'file')
-    throw(MException('uploadToDropbox:fileNotFound','Input file was not found.'));
+    error('uploadToDropbox:fileNotFound','Input file was not found.');
 end
 
-% Read file contents
-try
-    fid = fopen(dataFile, 'r');
-    data = char(fread(fid));
-    fclose(fid);
-catch someException
-    throw(addCause(MException('uploadToDropbox:unableToReadFile','Unable to read input file.'),someException));
+sharedFolder = fullfile(fileparts(mfilename('fullpath')),'shared_folder');
+if ~exist(sharedFolder,'dir')
+    mkdir(sharedFolder);
 end
 
-% Generate the custom header
-[~,remoteFName, remoteExt] = fileparts(dataFile);
-headerFields = {'Authorization', ['Bearer ', dropboxAccessToken]};
-headerFields{2,1} = 'Dropbox-API-Arg';
-headerFields{2,2} = sprintf('{"path": "/%s%s", "mode": "add", "autorename": true, "mute": false}',remoteFName, remoteExt);
-headerFields{3,1} = 'Content-Type';
-headerFields{3,2} = 'application/octet-stream';
-headerFields = string(headerFields);
+% Read the file as raw bytes and write the same bytes into shared_folder
+[~,remoteFName,remoteExt] = fileparts(dataFile);
+target = fullfile(sharedFolder,[remoteFName remoteExt]);
 
-% Set the options for WEBWRITE
-opt = weboptions;
-opt.MediaType = 'application/octet-stream';
-opt.CharacterEncoding = 'ISO-8859-1';
-opt.RequestMethod = 'post';
-opt.HeaderFields = headerFields;
-
-% Upload the file
-try
-    tempOutput = webwrite('https://content.dropboxapi.com/2/files/upload', data, opt);
-catch someException
-    throw(addCause(MException('uploadToDropbox:unableToUploadFile','Unable to upload file.'),someException));
+fid = fopen(dataFile,'r');
+if fid < 0
+    error('uploadToDropbox:unableToReadFile','Unable to read input file.');
 end
+data = fread(fid,Inf,'uint8=>uint8');
+fclose(fid);
 
-% If user requested output, pass along WEBWRITE output
+fid = fopen(target,'w');
+if fid < 0
+    error('uploadToDropbox:unableToUploadFile','Unable to write to shared_folder.');
+end
+fwrite(fid,data,'uint8');
+fclose(fid);
+
 if isequal(nargout,1)
-    output = tempOutput;
-end;
+    output = struct('name',[remoteFName remoteExt],'path',target,'size',numel(data));
+end
